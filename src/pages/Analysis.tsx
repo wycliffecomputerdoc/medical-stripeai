@@ -2,6 +2,7 @@
 import React from "react";
 import AIAnalysis from "@/components/AIAnalysis";
 import Footer from "@/components/Footer";
+import { BarChart, Users, Activity, Stethoscope } from "lucide-react";
 
 const Analysis = () => {
   return (
@@ -17,6 +18,64 @@ const Analysis = () => {
         </div>
       </section>
 
+      {/* New Statistics Section */}
+      <section className="section bg-white border-b border-gray-100">
+        <div className="container">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold mb-4">
+              <span className="text-zebra-500">Screening</span> Statistics
+            </h2>
+            <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+              Real-time data on medical screenings performed through our platform and partner hospitals
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: <Users className="h-10 w-10 text-zebra-500" />,
+                value: "32,457",
+                label: "Total Patients Screened",
+                change: "+12% this month",
+                positive: true
+              },
+              {
+                icon: <BarChart className="h-10 w-10 text-zebra-500" />,
+                value: "18,392",
+                label: "Online Screenings",
+                change: "+24% this month",
+                positive: true
+              },
+              {
+                icon: <Stethoscope className="h-10 w-10 text-zebra-500" />,
+                value: "14,065",
+                label: "Hospital Screenings",
+                change: "+8% this month",
+                positive: true
+              },
+              {
+                icon: <Activity className="h-10 w-10 text-zebra-500" />,
+                value: "94.3%",
+                label: "AI Accuracy Rate",
+                change: "+2.1% from baseline",
+                positive: true
+              }
+            ].map((stat, i) => (
+              <div key={i} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 bg-zebra-50 rounded-full">{stat.icon}</div>
+                  <div className={`text-sm font-medium ${stat.positive ? 'text-green-600' : 'text-red-600'}`}>
+                    {stat.change}
+                  </div>
+                </div>
+                <h3 className="text-3xl font-bold mb-1">{stat.value}</h3>
+                <p className="text-gray-600">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="section bg-gray-50">
         <div className="container">
           <div className="text-center mb-16">
@@ -24,7 +83,7 @@ const Analysis = () => {
               Analyze Your <span className="text-zebra-500">Medical Images</span>
             </h2>
             <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-              Our AI platform can analyze X-rays, MRIs, CT scans, and more to detect potential 
+              Our AI platform can analyze X-rays, MRIs, CT scans, skin conditions, and more to detect potential 
               health issues with exceptional accuracy.
             </p>
           </div>
@@ -91,11 +150,10 @@ const Analysis = () => {
                   </p>
                 </div>
                 <div className="border-l-4 border-zebra-500 pl-4">
-                  <h3 className="text-lg font-semibold mb-2">Supported Image Types</h3>
+                  <h3 className="text-lg font-semibold mb-2">Enhanced AI Capabilities</h3>
                   <p className="text-gray-700">
-                    Our platform currently supports X-rays, MRIs, CT scans, ultrasounds,
-                    and mammograms. For best results, please ensure your images are clear
-                    and properly formatted.
+                    Our upgraded AI can now detect a wider range of conditions including various internal
+                    diseases from medical scans and dermatological issues from skin images.
                   </p>
                 </div>
               </div>

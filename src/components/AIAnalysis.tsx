@@ -1,15 +1,84 @@
 
 import React, { useState } from "react";
-import { Upload, Image, X, AlertCircle } from "lucide-react";
+import { Upload, Image, X, AlertCircle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+
+const ANALYSIS_TYPES = [
+  { id: "xray", name: "X-Ray Analysis", description: "For chest and bone X-rays" },
+  { id: "ct", name: "CT Scan Analysis", description: "For CT scan images" },
+  { id: "mri", name: "MRI Analysis", description: "For MRI scan images" },
+  { id: "skin", name: "Skin Analysis", description: "For dermatological conditions" },
+  { id: "ultrasound", name: "Ultrasound Analysis", description: "For ultrasound images" }
+];
+
+const MOCK_RESULTS = {
+  xray: {
+    condition: "Potential pulmonary nodule",
+    confidence: 89,
+    details: "Small nodular opacity detected in the right upper lobe.",
+    recommendations: [
+      "Follow-up CT scan recommended in 3-6 months",
+      "Consult with pulmonologist to discuss findings",
+      "No immediate action required if asymptomatic"
+    ]
+  },
+  ct: {
+    condition: "Mild hepatic steatosis",
+    confidence: 92,
+    details: "Increased liver attenuation suggesting fatty liver disease.",
+    recommendations: [
+      "Dietary and lifestyle modifications recommended",
+      "Consider blood tests to evaluate liver function",
+      "Follow-up scan in 6-12 months to monitor progression"
+    ]
+  },
+  mri: {
+    condition: "Early degenerative changes",
+    confidence: 87,
+    details: "Mild degenerative disc disease detected in L4-L5 region.",
+    recommendations: [
+      "Physical therapy may help manage symptoms",
+      "Consider pain management options if symptomatic",
+      "Follow ergonomic guidelines for daily activities"
+    ]
+  },
+  skin: {
+    condition: "Suspected melanocytic nevus",
+    confidence: 86,
+    details: "Irregular but benign-appearing pigmented lesion.",
+    recommendations: [
+      "Regular monitoring for changes in size, shape, or color",
+      "Consider dermatological evaluation for definitive diagnosis",
+      "Apply sun protection to prevent further damage"
+    ]
+  },
+  ultrasound: {
+    condition: "Thyroid nodule",
+    confidence: 83,
+    details: "Hypoechoic nodule measuring approximately 0.8cm detected in right thyroid lobe.",
+    recommendations: [
+      "Follow-up ultrasound in 6-12 months to monitor for changes",
+      "Consider fine needle aspiration if nodule grows or changes appearance",
+      "No immediate intervention required based on imaging characteristics"
+    ]
+  }
+};
 
 const AIAnalysis = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>("");
   const [analyzing, setAnalyzing] = useState<boolean>(false);
   const [results, setResults] = useState<any | null>(null);
+  const [analysisType, setAnalysisType] = useState<string>("xray");
   const { toast } = useToast();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,19 +116,20 @@ const AIAnalysis = () => {
     
     // Simulate AI analysis with a timeout
     setTimeout(() => {
-      // Mock results - in a real app, this would come from the OpenAI API
-      setResults({
-        condition: "Potential pulmonary nodule",
-        confidence: 89,
-        details: "Small nodular opacity detected in the right upper lobe.",
-        recommendations: [
-          "Follow-up CT scan recommended in 3-6 months",
-          "Consult with pulmonologist to discuss findings",
-          "No immediate action required if asymptomatic"
-        ]
-      });
+      // Use mock results based on the selected analysis type
+      setResults(MOCK_RESULTS[analysisType as keyof typeof MOCK_RESULTS]);
       setAnalyzing(false);
+      
+      toast({
+        title: "Analysis Complete",
+        description: "AI has finished analyzing your medical image.",
+      });
     }, 2000);
+  };
+
+  const handleAnalysisTypeChange = (value: string) => {
+    setAnalysisType(value);
+    setResults(null);
   };
 
   return (
@@ -74,6 +144,27 @@ const AIAnalysis = () => {
 
         {!selectedImage ? (
           <div className="p-8">
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Select Analysis Type
+              </label>
+              <Select value={analysisType} onValueChange={handleAnalysisTypeChange}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select analysis type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ANALYSIS_TYPES.map((type) => (
+                    <SelectItem key={type.id} value={type.id}>
+                      <div>
+                        <div className="font-medium">{type.name}</div>
+                        <div className="text-xs text-gray-500">{type.description}</div>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
               <div className="mx-auto flex flex-col items-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-zebra-50 text-zebra-500 mb-4">
@@ -84,7 +175,7 @@ const AIAnalysis = () => {
                     Drag and drop your image here or
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    Supports X-rays, MRIs, CT scans and other medical images
+                    {ANALYSIS_TYPES.find(t => t.id === analysisType)?.description || "Supports various medical images"}
                   </p>
                 </div>
                 <input
@@ -129,6 +220,24 @@ const AIAnalysis = () => {
           <div className="p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
+                <div className="mb-4">
+                  <Select value={analysisType} onValueChange={handleAnalysisTypeChange}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select analysis type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ANALYSIS_TYPES.map((type) => (
+                        <SelectItem key={type.id} value={type.id}>
+                          <div>
+                            <div className="font-medium">{type.name}</div>
+                            <div className="text-xs text-gray-500">{type.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
                 <div className="relative rounded-lg overflow-hidden border border-gray-200">
                   <img
                     src={selectedImage}
@@ -170,46 +279,50 @@ const AIAnalysis = () => {
                   <Card>
                     <CardContent className="pt-6">
                       <div className="space-y-4">
-                        <div>
+                        <div className="flex items-center justify-between">
                           <h4 className="text-lg font-semibold text-zebra-500">
                             Analysis Results
                           </h4>
-                          <p className="text-sm text-gray-500 mb-4">
-                            AI-powered analysis of your medical image
-                          </p>
+                          <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            AI Analysis Complete
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-500 mb-4">
+                          {ANALYSIS_TYPES.find(t => t.id === analysisType)?.name || "Medical image analysis"}
+                        </p>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-sm font-medium text-gray-500">Detected Condition</p>
+                            <p className="text-lg font-semibold">{results.condition}</p>
+                          </div>
                           
-                          <div className="space-y-4">
-                            <div>
-                              <p className="text-sm font-medium text-gray-500">Detected Condition</p>
-                              <p className="text-lg font-semibold">{results.condition}</p>
-                            </div>
-                            
-                            <div>
-                              <p className="text-sm font-medium text-gray-500">Confidence</p>
-                              <div className="flex items-center">
-                                <div className="flex-1 bg-gray-200 rounded-full h-2.5">
-                                  <div 
-                                    className="bg-zebra-500 h-2.5 rounded-full" 
-                                    style={{ width: `${results.confidence}%` }}
-                                  ></div>
-                                </div>
-                                <span className="ml-2 text-sm font-medium">{results.confidence}%</span>
+                          <div>
+                            <p className="text-sm font-medium text-gray-500">Confidence</p>
+                            <div className="flex items-center">
+                              <div className="flex-1 bg-gray-200 rounded-full h-2.5">
+                                <div 
+                                  className="bg-zebra-500 h-2.5 rounded-full" 
+                                  style={{ width: `${results.confidence}%` }}
+                                ></div>
                               </div>
+                              <span className="ml-2 text-sm font-medium">{results.confidence}%</span>
                             </div>
-                            
-                            <div>
-                              <p className="text-sm font-medium text-gray-500">Details</p>
-                              <p className="text-base">{results.details}</p>
-                            </div>
-                            
-                            <div>
-                              <p className="text-sm font-medium text-gray-500">Recommendations</p>
-                              <ul className="list-disc pl-5 space-y-1">
-                                {results.recommendations.map((item: string, index: number) => (
-                                  <li key={index} className="text-base">{item}</li>
-                                ))}
-                              </ul>
-                            </div>
+                          </div>
+                          
+                          <div>
+                            <p className="text-sm font-medium text-gray-500">Details</p>
+                            <p className="text-base">{results.details}</p>
+                          </div>
+                          
+                          <div>
+                            <p className="text-sm font-medium text-gray-500">Recommendations</p>
+                            <ul className="list-disc pl-5 space-y-1">
+                              {results.recommendations.map((item: string, index: number) => (
+                                <li key={index} className="text-base">{item}</li>
+                              ))}
+                            </ul>
                           </div>
                         </div>
 

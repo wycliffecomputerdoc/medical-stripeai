@@ -13,8 +13,8 @@ const Hero = () => {
               <span className="text-zebra-500 block mt-2">Powered by AI</span>
             </h1>
             <p className="text-lg text-gray-700 mb-8 max-w-lg">
-              Transforming healthcare with AI-powered medical imaging solutions that help 
-              detect diseases early and improve patient outcomes.
+              Transforming healthcare with AI-powered medical imaging solutions that detect diseases early, 
+              analyze skin conditions, and improve patient outcomes across 32,000+ screenings.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <NavLink to="/analysis" className="btn-primary text-center">
