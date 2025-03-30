@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +15,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
+  username: z.string().min(3, { message: "Username must be at least 3 characters" }),
   email: z.string().email({ message: "Please enter a valid email address" }),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
   confirmPassword: z.string(),
@@ -28,21 +29,37 @@ const formSchema = z.object({
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const { signUp, user } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      username: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // This would normally connect to an authentication service
-    console.log("Sign up submitted:", values);
-    toast.success("Account created successfully");
-    navigate("/sign-in");
+  // Redirect to homepage if already logged in
+  React.useEffect(() => {
+    if (user) {
+      navigate("/");
+    }
+  }, [user, navigate]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    try {
+      await signUp(values.email, values.password, values.username);
+      // Note: We don't navigate here because the user needs to verify their email first
+      // The success toast is shown in the AuthContext
+    } catch (error) {
+      // Error is handled in AuthContext
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -59,12 +76,12 @@ const SignUp = () => {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
-                  name="name"
+                  name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full name</FormLabel>
+                      <FormLabel>Username</FormLabel>
                       <FormControl>
-                        <Input placeholder="John Smith" {...field} />
+                        <Input placeholder="johndoe" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -113,8 +130,12 @@ const SignUp = () => {
                   )}
                 />
 
-                <Button type="submit" className="w-full bg-zebra-500 hover:bg-zebra-600">
-                  Create account
+                <Button 
+                  type="submit" 
+                  className="w-full bg-zebra-500 hover:bg-zebra-600"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Creating account..." : "Create account"}
                 </Button>
               </form>
             </Form>

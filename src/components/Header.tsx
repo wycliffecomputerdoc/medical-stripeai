@@ -1,13 +1,20 @@
 
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, X, ChevronDown, User } from "lucide-react";
+import { Menu, X, ChevronDown, User, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, signOut, userRole } = useAuth();
   
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    setMobileMenuOpen(false);
   };
 
   const navItems = [
@@ -45,12 +52,38 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* CTA Button and Sign In */}
+          {/* CTA Button and Auth */}
           <div className="hidden md:flex items-center space-x-4">
-            <NavLink to="/sign-in" className="flex items-center text-gray-700 hover:text-zebra-500 transition-colors">
-              <User className="w-5 h-5 mr-1" />
-              <span>Sign In</span>
-            </NavLink>
+            {user ? (
+              <div className="relative group">
+                <button className="flex items-center text-gray-700 hover:text-zebra-500 transition-colors">
+                  <User className="w-5 h-5 mr-1" />
+                  <span>{userRole === 'admin' ? 'Admin' : 'Account'}</span>
+                </button>
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block">
+                  <NavLink 
+                    to="/profile" 
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                  >
+                    Profile
+                  </NavLink>
+                  <button 
+                    onClick={handleSignOut} 
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                  >
+                    <div className="flex items-center">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sign Out
+                    </div>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <NavLink to="/sign-in" className="flex items-center text-gray-700 hover:text-zebra-500 transition-colors">
+                <User className="w-5 h-5 mr-1" />
+                <span>Sign In</span>
+              </NavLink>
+            )}
             <NavLink to="/analysis" className="btn-primary">
               Try AI Analysis
             </NavLink>
@@ -87,20 +120,43 @@ const Header = () => {
               </NavLink>
             ))}
             <div className="border-t border-gray-100 pt-3 mt-3">
-              <NavLink
-                to="/sign-in"
-                className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Sign In
-              </NavLink>
-              <NavLink
-                to="/sign-up"
-                className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Create Account
-              </NavLink>
+              {user ? (
+                <>
+                  <NavLink
+                    to="/profile"
+                    className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Profile
+                  </NavLink>
+                  <button
+                    onClick={handleSignOut}
+                    className="block w-full text-left px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                  >
+                    <div className="flex items-center">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Sign Out
+                    </div>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink
+                    to="/sign-in"
+                    className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Sign In
+                  </NavLink>
+                  <NavLink
+                    to="/sign-up"
+                    className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Create Account
+                  </NavLink>
+                </>
+              )}
             </div>
             <div className="pt-2">
               <NavLink

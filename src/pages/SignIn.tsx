@@ -1,9 +1,8 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Form,
   FormControl,
@@ -15,7 +14,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
@@ -24,6 +23,9 @@ const formSchema = z.object({
 
 const SignIn = () => {
   const navigate = useNavigate();
+  const { signIn, user } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -32,11 +34,23 @@ const SignIn = () => {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // This would normally connect to an authentication service
-    console.log("Sign in submitted:", values);
-    toast.success("Signed in successfully");
-    navigate("/");
+  // Redirect to homepage if already logged in
+  useEffect(() => {
+    if (user) {
+      navigate("/");
+    }
+  }, [user, navigate]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    try {
+      await signIn(values.email, values.password);
+      navigate("/");
+    } catch (error) {
+      // Error is handled in AuthContext
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -87,8 +101,12 @@ const SignIn = () => {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-zebra-500 hover:bg-zebra-600">
-                  Sign in
+                <Button 
+                  type="submit" 
+                  className="w-full bg-zebra-500 hover:bg-zebra-600"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Signing in..." : "Sign in"}
                 </Button>
               </form>
             </Form>
