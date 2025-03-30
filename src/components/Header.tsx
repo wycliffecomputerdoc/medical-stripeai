@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, User } from "lucide-react";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -15,6 +15,7 @@ const Header = () => {
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
     { name: "AI Analysis", path: "/analysis" },
+    { name: "Book Appointment", path: "/booking" },
     { name: "Contact", path: "#contact" },
   ];
 
@@ -28,7 +29,7 @@ const Header = () => {
           </NavLink>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden md:flex space-x-6">
             {navItems.map((item) => (
               <NavLink
                 key={item.name}
@@ -44,8 +45,12 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* CTA Button */}
-          <div className="hidden md:block">
+          {/* CTA Button and Sign In */}
+          <div className="hidden md:flex items-center space-x-4">
+            <NavLink to="/sign-in" className="flex items-center text-gray-700 hover:text-zebra-500 transition-colors">
+              <User className="w-5 h-5 mr-1" />
+              <span>Sign In</span>
+            </NavLink>
             <NavLink to="/analysis" className="btn-primary">
               Try AI Analysis
             </NavLink>
@@ -64,7 +69,7 @@ const Header = () => {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-100">
-          <div className="container mx-auto px-4 py-4 space-y-4">
+          <div className="container mx-auto px-4 py-4 space-y-3">
             {navItems.map((item) => (
               <NavLink
                 key={item.name}
@@ -81,6 +86,22 @@ const Header = () => {
                 {item.name}
               </NavLink>
             ))}
+            <div className="border-t border-gray-100 pt-3 mt-3">
+              <NavLink
+                to="/sign-in"
+                className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Sign In
+              </NavLink>
+              <NavLink
+                to="/sign-up"
+                className="block px-3 py-2 rounded-md font-medium text-gray-700 hover:bg-zebra-50 hover:text-zebra-500"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Create Account
+              </NavLink>
+            </div>
             <div className="pt-2">
               <NavLink
                 to="/analysis"

@@ -20,8 +20,8 @@ const Hero = () => {
               <NavLink to="/analysis" className="btn-primary text-center">
                 Try AI Analysis
               </NavLink>
-              <NavLink to="/services" className="btn-secondary text-center">
-                Explore Services
+              <NavLink to="/booking" className="btn-secondary text-center">
+                Book Appointment
               </NavLink>
             </div>
           </div>
