@@ -11,6 +11,7 @@ import Analysis from "./pages/Analysis";
 import Booking from "./pages/Booking";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import Register from "./pages/Register";
 import NotFound from "./pages/NotFound";
 import Header from "./components/Header";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -37,6 +38,7 @@ const App = () => (
                 <Route path="/booking" element={<Booking />} />
                 <Route path="/sign-in" element={<SignIn />} />
                 <Route path="/sign-up" element={<SignUp />} />
+                <Route path="/register" element={<Register />} />
                 <Route path="/profile" element={<AuthRoute><Profile /></AuthRoute>} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
