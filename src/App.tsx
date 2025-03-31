@@ -17,6 +17,7 @@ import Header from "./components/Header";
 import { AuthProvider } from "./contexts/AuthContext";
 import Profile from "./pages/Profile";
 import AuthRoute from "./components/AuthRoute";
+import ImageDemo from "./pages/ImageDemo";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
                 <Route path="/sign-up" element={<SignUp />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/profile" element={<AuthRoute><Profile /></AuthRoute>} />
+                <Route path="/images" element={<ImageDemo />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
